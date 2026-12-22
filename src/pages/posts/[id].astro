@@ -1,0 +1,26 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Entries from '../../components/Entries.astro'
+import Pager from '../../components/Pager.astro'
+import Layout from '../../layouts/Layout.astro'
+import { getPosts } from '../../posts'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      prev: index > 0 ? `/posts/${posts[index - 1].id}/` : undefined,
+      next: index + 1 < posts.length ? `/posts/${posts[index + 1].id}/` : undefined,
+    },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { post, prev, next } = Astro.props
+---
+<Layout title={post.data.title}>
+  <Entries posts={[post]} />
+  <Pager label="前後の記事" prev={prev} next={next} />
+</Layout>

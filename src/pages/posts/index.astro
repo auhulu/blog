@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { getPosts } from '../../posts'
+
+const posts = await getPosts()
+---
+<Layout title="Posts" feed="/posts/index.xml">
+  <h1 class="mt-0 mb-5 font-mono text-[1.375rem]/normal">All articles</h1>
+  <ul class="columns-[3_9rem] list-none p-0 font-mono leading-[2.2] [&_a]:decoration-neutral-400">
+    {posts.map(({ id, data }) => (
+      <li>
+        <a href={`/posts/${id}/`}><time datetime={data.date.toISOString()}>{data.title}</time></a>
+        {data.draft && <small class="ms-2 text-sm text-neutral-600">下書き</small>}
+      </li>
+    ))}
+  </ul>
+</Layout>

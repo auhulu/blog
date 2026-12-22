@@ -1,0 +1,32 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+
+interface Props {
+  post: CollectionEntry<'posts'>
+  linked?: boolean
+}
+
+const { post, linked } = Astro.props
+const { title, date, draft } = post.data
+// Several full posts share the same page. Keep fragment links local to each post.
+let entry = post
+if (linked && post.rendered) {
+  const html = post.rendered.html.replaceAll(
+    / (id="|href="#|aria-describedby=")/g,
+    ` $1${encodeURIComponent(post.id)}-`,
+  )
+  entry = { ...post, rendered: { ...post.rendered, html } }
+}
+const { Content } = await render(entry)
+const Title = linked ? 'a' : 'span'
+---
+<article class="not-first:mt-14">
+  <h1 class="mt-0 mb-5 font-mono text-[1.375rem]/normal">
+    <span aria-hidden="true" class="me-2 font-normal text-neutral-500">#</span>
+    <Title href={linked ? `/posts/${post.id}/` : undefined}>
+      <time datetime={date.toISOString()}>{title}</time>
+    </Title>
+    {draft && <small class="ms-2 text-sm font-normal text-neutral-600">下書き</small>}
+  </h1>
+  <Content />
+</article>

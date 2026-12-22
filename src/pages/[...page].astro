@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths, Page } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+import Entries from '../components/Entries.astro'
+import Pager from '../components/Pager.astro'
+import Layout from '../layouts/Layout.astro'
+import { getPosts } from '../posts'
+
+// Hugo uses / for page one and /page/2/ onwards.
+const path = (n: number) => n === 1 ? '/' : `/page/${n}/`
+
+export const getStaticPaths = (async ({ paginate }) => {
+  return paginate(await getPosts(), { pageSize: 10 }).map(({ params, props }) => ({
+    params: { page: params.page && `page/${params.page}` },
+    props,
+  }))
+}) satisfies GetStaticPaths
+
+interface Props {
+  page: Page<CollectionEntry<'posts'>>
+}
+
+const { page } = Astro.props
+const { currentPage, lastPage } = page
+---
+<Layout title={currentPage > 1 ? `${currentPage}ページ` : undefined} feed="/index.xml">
+  <Entries posts={page.data} linked />
+  <Pager
+    label="ページ送り"
+    prev={currentPage > 1 ? path(currentPage - 1) : undefined}
+    next={currentPage < lastPage ? path(currentPage + 1) : undefined}
+  />
+</Layout>

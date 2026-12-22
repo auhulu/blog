@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import Post from './Post.astro'
+
+interface Props {
+  posts: CollectionEntry<'posts'>[]
+  linked?: boolean
+}
+
+const { posts, linked } = Astro.props
+---
+<div class="
+  [&_a]:decoration-neutral-400
+  heading:mt-9 heading:mb-3 heading:text-lg/normal heading:text-balance
+  heading:before:font-mono heading:before:font-normal heading:before:text-neutral-500
+  [&_h2]:before:content-['##_'] [&_h3]:before:content-['###_'] [&_h4]:before:content-['####_']
+  [&_blockquote]:mx-0 [&_blockquote]:border-s-[3px] [&_blockquote]:border-neutral-300 [&_blockquote]:ps-4 [&_blockquote]:text-neutral-600
+  [&_:is(ul,ol)]:ps-6 [&_code]:font-mono
+  [&_pre]:overflow-x-auto [&_pre]:bg-neutral-100 [&_pre]:p-4 [&_pre]:leading-normal
+">
+  {posts.map(post => <Post post={post} linked={linked} />)}
+</div>
